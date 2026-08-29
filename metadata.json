@@ -1,0 +1,6 @@
+{
+  "name": "Turnadas Nocturnas",
+  "description": "Calculadora de descansos equitativos y cobertura de vigilia para tres colegas en turnos nocturnos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
