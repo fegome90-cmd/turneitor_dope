@@ -44,16 +44,16 @@ export function ShiftCards({ shifts }: Props) {
           <Moon className="w-3.5 h-3.5 text-gray-400" />
         </div>
 
-        <div className="space-y-3">
+        <div id="shift-cards-container" className="my-0 space-y-3 border-l border-gray-200 pl-3 overflow-hidden">
           {shifts.map((shift, idx) => {
             const theme = COLLEAGUE_THEMES[idx] || COLLEAGUE_THEMES[0];
             return (
               <article
                 key={shift.id}
                 id={`shift-card-${shift.id}`}
-                className="p-3.5 rounded-md border border-gray-200 bg-white hover:border-gray-300 transition-colors shadow-2xs"
+                className="p-3 rounded-md border border-gray-200 bg-white hover:border-gray-300 transition-colors shadow-2xs"
               >
-                <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="flex items-center justify-between gap-2 mb-2">
                   <div className="flex items-center gap-2">
                     <span
                       className={`w-2 h-2 rounded-full ${theme.dotClass}`}
@@ -84,7 +84,7 @@ export function ShiftCards({ shifts }: Props) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-gray-500 font-mono mt-2 pt-2 border-t border-gray-100">
+                <div className="flex items-center gap-2 text-xs text-gray-500 font-mono mt-2 pt-2 border-t border-gray-100">
                   <span>{formatDuration(shift.durationMinutes)} descanso</span>
                 </div>
               </article>

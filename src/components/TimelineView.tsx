@@ -138,11 +138,10 @@ export function TimelineView({ schedule }: Props) {
                     {/* Shift Resting Bar */}
                     <div
                       id={`shift-bar-${shift.id}`}
-                      className={`absolute top-1 bottom-1 rounded-sm transition-all duration-150 flex items-center justify-between px-3 text-[10px] font-mono font-medium shadow-xs ${theme.timelineBarClass}`}
+                      className={`absolute top-1 bottom-1 rounded-sm transition-all duration-150 flex items-center justify-between px-2 sm:px-3 text-[10px] font-mono font-medium shadow-xs overflow-hidden ${theme.timelineBarClass}`}
                       style={{
                         left: `${leftPct}%`,
                         width: `${widthPct}%`,
-                        minWidth: '65px',
                       }}
                     >
                       <span className="truncate">{shift.startLabel}</span>
@@ -222,43 +221,51 @@ export function TimelineView({ schedule }: Props) {
           </span>
         </div>
 
-        <div
-          id="coverage-track"
-          className="flex min-h-[46px] rounded-sm overflow-hidden border border-gray-200 shadow-xs"
-        >
-          {coverageSegments.map((segment, idx) => {
-            const widthPct = (segment.durationMinutes / totalMinutes) * 100;
-            const isTwo = segment.awake === 2;
-            const isOne = segment.awake === 1;
+        <div className="flex gap-3 items-center">
+          {/* Label to match timeline indentation */}
+          <div className="w-24 sm:w-28 shrink-0 flex items-center gap-2 text-xs font-mono uppercase text-gray-700 font-medium truncate">
+            <span className="w-2.5 h-2.5 rounded-full bg-slate-400 shrink-0" />
+            <span>Vigilia</span>
+          </div>
 
-            let styleClass = 'bg-gray-50 text-gray-600';
-            if (isTwo) {
-              styleClass = 'bg-emerald-50 text-emerald-800 border-r border-emerald-100';
-            } else if (isOne) {
-              styleClass = 'bg-amber-50 text-amber-900 border-r border-amber-100';
-            }
+          <div
+            id="coverage-track"
+            className="flex-1 min-w-0 flex min-h-[46px] rounded-sm overflow-hidden border border-gray-200 shadow-xs"
+          >
+            {coverageSegments.map((segment, idx) => {
+              const widthPct = (segment.durationMinutes / totalMinutes) * 100;
+              const isTwo = segment.awake === 2;
+              const isOne = segment.awake === 1;
 
-            return (
-              <div
-                key={idx}
-                id={`coverage-segment-${idx}`}
-                className={`flex flex-col items-center justify-center p-1.5 text-center transition-all ${styleClass}`}
-                style={{ flexBasis: `${widthPct}%`, minWidth: '40px' }}
-                title={`${formatClock(segment.start)}–${formatClock(segment.end)} (${formatDuration(segment.durationMinutes)}): ${segment.awake} en vigilia (${segment.awakeColegas.map((id) => `C${id}`).join('+')})`}
-              >
-                <span className="text-xs font-mono font-medium whitespace-nowrap">
-                  {segment.awake} vigilia
-                </span>
-                <span className="text-[10px] font-mono opacity-70 whitespace-nowrap mt-0.5">
-                  {formatDuration(segment.durationMinutes)}
-                </span>
-              </div>
-            );
-          })}
+              let styleClass = 'bg-gray-50 text-gray-600';
+              if (isTwo) {
+                styleClass = 'bg-emerald-50 text-emerald-800 border-r border-emerald-100 last:border-r-0';
+              } else if (isOne) {
+                styleClass = 'bg-amber-50 text-amber-900 border-r border-amber-100 last:border-r-0';
+              }
+
+              return (
+                <div
+                  key={idx}
+                  id={`coverage-segment-${idx}`}
+                  className={`flex flex-col items-center justify-center p-1 text-center transition-all overflow-hidden ${styleClass}`}
+                  style={{ width: `${widthPct}%`, flexShrink: 0 }}
+                  title={`${formatClock(segment.start)}–${formatClock(segment.end)} (${formatDuration(segment.durationMinutes)}): ${segment.awake} en vigilia (${segment.awakeColegas.map((id) => `C${id}`).join('+')})`}
+                >
+                  <span className="text-xs font-mono font-medium whitespace-nowrap truncate px-1">
+                    {segment.awake} vigilia
+                  </span>
+                  <span className="text-[10px] font-mono opacity-70 whitespace-nowrap truncate mt-0.5 px-1">
+                    {formatDuration(segment.durationMinutes)}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Segments breakdown explanation */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs font-mono">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3 text-xs font-mono pl-0 sm:pl-[calc(6rem+0.75rem)] md:pl-[calc(7rem+0.75rem)]">
           <div className="flex items-center gap-2 p-2 rounded bg-gray-50 text-gray-600 border border-gray-100">
             <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
             <span>
