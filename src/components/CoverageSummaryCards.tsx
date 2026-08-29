@@ -13,10 +13,10 @@ export function CoverageSummaryCards({ schedule }: Props) {
       {/* Result Heading & Verifiable status pill */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 pb-4">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-gray-400 block mb-1">
+          <span className="text-[10px] font-mono uppercase tracking-widest text-gray-500 font-semibold block mb-1">
             VERIFIED OUTCOME
           </span>
-          <h2 className="text-xl font-light tracking-tight text-gray-900">
+          <h2 className="text-xl font-semibold tracking-tight text-gray-900">
             Turnadas Optimizadas
           </h2>
         </div>

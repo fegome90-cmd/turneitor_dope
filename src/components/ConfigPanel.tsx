@@ -47,23 +47,21 @@ export function ConfigPanel({
   ) => {
     if (e.key === 'Enter') {
       e.preventDefault();
+      e.stopPropagation();
       onTimeChange(localStart, localEnd);
       return;
     }
 
     let delta = 0;
-    if (e.key === 'ArrowUp') {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
       delta = e.shiftKey ? 30 : 15;
-    } else if (e.key === 'ArrowDown') {
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
       delta = e.shiftKey ? -30 : -15;
-    } else if (e.key === 'ArrowRight') {
-      delta = e.shiftKey ? 15 : 5;
-    } else if (e.key === 'ArrowLeft') {
-      delta = e.shiftKey ? -15 : -5;
     }
 
     if (delta !== 0) {
       e.preventDefault();
+      e.stopPropagation();
       if (field === 'start') {
         const updated = adjustTimeString(localStart, delta);
         setLocalStart(updated);
@@ -75,6 +73,53 @@ export function ConfigPanel({
       }
     }
   };
+
+  // Global keyboard navigation: ←/→ for start time, ↑/↓ for end time, Enter to recalculate
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: globalThis.KeyboardEvent) => {
+      const target = (e.target || document.activeElement) as HTMLElement | null;
+      const isStartInput = target?.id === 'start-time';
+      const isEndInput = target?.id === 'end-time';
+      const isOtherInput =
+        (target?.tagName === 'INPUT' ||
+          target?.tagName === 'TEXTAREA' ||
+          target?.isContentEditable) &&
+        !isStartInput &&
+        !isEndInput;
+
+      if (isOtherInput || isStartInput || isEndInput) return;
+
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onTimeChange(localStart, localEnd);
+        return;
+      }
+
+      // ← / → modifies Inicio (Start time)
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const delta = (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 30 : 15);
+        const updated = adjustTimeString(localStart, delta);
+        setLocalStart(updated);
+        onTimeChange(updated, localEnd);
+        return;
+      }
+
+      // ↑ / ↓ modifies Término (End time)
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const delta = (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 30 : 15);
+        const updated = adjustTimeString(localEnd, delta);
+        setLocalEnd(updated);
+        onTimeChange(localStart, updated);
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => {
+      window.removeEventListener('keydown', handleGlobalKeyDown);
+    };
+  }, [localStart, localEnd, onTimeChange]);
 
   const handleAdjustEnd = (deltaMinutes: number) => {
     try {
@@ -112,7 +157,7 @@ export function ConfigPanel({
     >
       {/* Heading */}
       <div className="mb-6">
-        <h2 id="config-title" className="text-xs font-semibold uppercase tracking-widest text-gray-400">
+        <h2 id="config-title" className="text-xs font-semibold uppercase tracking-widest text-gray-700">
           CONFIGURACIÓN // VENTANA
         </h2>
         <p className="text-xs text-gray-500 mt-1">
@@ -131,7 +176,7 @@ export function ConfigPanel({
               Inicio de Ventana
             </label>
             <span className="text-[10px] font-mono text-gray-400">
-              ↑↓ ±15m
+              ←→ ±15m
             </span>
           </div>
           <div className="relative">
@@ -178,17 +223,16 @@ export function ConfigPanel({
         </div>
 
         {/* Keyboard Shortcuts Helper Pill */}
-        <div className="px-2.5 py-1.5 bg-slate-50 border border-slate-100 rounded text-[10px] font-mono text-gray-500 flex items-center justify-between">
+        <div id="keyboard-shortcuts-pill" className="px-2.5 py-1.5 bg-slate-50 border border-slate-100 rounded text-[10px] font-mono text-gray-500 flex flex-wrap items-center justify-between gap-1">
           <span className="flex items-center gap-1">
-            <CornerDownLeft className="w-3 h-3 text-gray-400" />
-            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700">Enter</kbd>
-            <span>confirmar</span>
+            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700">←→</kbd>
+            <span>inicio</span>
+            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700 ml-1">↑↓</kbd>
+            <span>término</span>
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700">↑↓</kbd>
-            <span>±15m</span>
-            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700 ml-1">←→</kbd>
-            <span>±5m</span>
+            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700">Enter</kbd>
+            <span>recalcular</span>
           </span>
         </div>
 

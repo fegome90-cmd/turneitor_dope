@@ -93,19 +93,19 @@ describe('ConfigPanel component', () => {
     fireEvent.keyDown(startInput, { key: 'ArrowDown', shiftKey: true });
     expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
 
-    // ArrowRight on start (01:00 -> 01:05)
+    // ArrowRight on start (01:00 -> 01:15)
     fireEvent.keyDown(startInput, { key: 'ArrowRight' });
-    expect(onTimeChange).toHaveBeenCalledWith('01:05', '06:00');
+    expect(onTimeChange).toHaveBeenCalledWith('01:15', '06:00');
 
-    // ArrowLeft on start (01:05 -> 01:00)
+    // ArrowLeft on start (01:15 -> 01:00)
     fireEvent.keyDown(startInput, { key: 'ArrowLeft' });
     expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
 
-    // Shift + ArrowRight on start (01:00 -> 01:15)
+    // Shift + ArrowRight on start (01:00 -> 01:30)
     fireEvent.keyDown(startInput, { key: 'ArrowRight', shiftKey: true });
-    expect(onTimeChange).toHaveBeenCalledWith('01:15', '06:00');
+    expect(onTimeChange).toHaveBeenCalledWith('01:30', '06:00');
 
-    // Shift + ArrowLeft on start (01:15 -> 01:00)
+    // Shift + ArrowLeft on start (01:30 -> 01:00)
     fireEvent.keyDown(startInput, { key: 'ArrowLeft', shiftKey: true });
     expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
 
@@ -125,11 +125,11 @@ describe('ConfigPanel component', () => {
     fireEvent.keyDown(endInput, { key: 'ArrowDown', shiftKey: true });
     expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
 
-    // Shift + ArrowRight on end (06:00 -> 06:15)
+    // Shift + ArrowRight on end (06:00 -> 06:30)
     fireEvent.keyDown(endInput, { key: 'ArrowRight', shiftKey: true });
-    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:15');
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:30');
 
-    // Shift + ArrowLeft on end (06:15 -> 06:00)
+    // Shift + ArrowLeft on end (06:30 -> 06:00)
     fireEvent.keyDown(endInput, { key: 'ArrowLeft', shiftKey: true });
     expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
 
@@ -140,6 +140,63 @@ describe('ConfigPanel component', () => {
     fireEvent.keyDown(startInput, { key: 'Enter' });
     fireEvent.keyDown(endInput, { key: 'Enter' });
     expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+  });
+
+  it('supports global keyboard navigation via window events', () => {
+    const onTimeChange = vi.fn();
+    render(<ConfigPanel {...defaultProps} onTimeChange={onTimeChange} />);
+
+    // Global ArrowRight (adjusts start time from 01:00 -> 01:15)
+    fireEvent.keyDown(window, { key: 'ArrowRight' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:15', '06:00');
+
+    // Global ArrowLeft (adjusts start time from 01:15 -> 01:00)
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Global Shift + ArrowRight (adjusts start time by +30m: 01:00 -> 01:30)
+    fireEvent.keyDown(window, { key: 'ArrowRight', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:30', '06:00');
+
+    // Global Shift + ArrowLeft (adjusts start time by -30m: 01:30 -> 01:00)
+    fireEvent.keyDown(window, { key: 'ArrowLeft', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Global ArrowUp (adjusts end time from 06:00 -> 06:15)
+    fireEvent.keyDown(window, { key: 'ArrowUp' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:15');
+
+    // Global ArrowDown (adjusts end time from 06:15 -> 06:00)
+    fireEvent.keyDown(window, { key: 'ArrowDown' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Global Shift + ArrowUp (+30m: 06:00 -> 06:30)
+    fireEvent.keyDown(window, { key: 'ArrowUp', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:30');
+
+    // Global Shift + ArrowDown (-30m: 06:30 -> 06:00)
+    fireEvent.keyDown(window, { key: 'ArrowDown', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Global Enter triggers recalculation
+    fireEvent.keyDown(window, { key: 'Enter' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+  });
+
+  it('ignores global shortcuts when typing inside other inputs', () => {
+    const onTimeChange = vi.fn();
+    render(
+      <div>
+        <input id="other-input" type="text" />
+        <ConfigPanel {...defaultProps} onTimeChange={onTimeChange} />
+      </div>
+    );
+
+    const otherInput = document.getElementById('other-input')!;
+    otherInput.focus();
+
+    fireEvent.keyDown(otherInput, { key: 'ArrowUp' });
+    expect(onTimeChange).not.toHaveBeenCalled();
   });
 
   it('handles invalid time input gracefully during arrow key adjustments', () => {

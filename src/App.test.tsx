@@ -7,23 +7,14 @@ describe('App component integration', () => {
     render(<App />);
 
     expect(screen.getByText('Turnadas Nocturnas')).toBeInTheDocument();
-    expect(screen.getByText(/3 COLEGAS \/\/ 50% DESCANSO/i)).toBeInTheDocument();
+    expect(screen.getByText('Método Híbrido')).toBeInTheDocument();
     expect(screen.getByText('Turnadas Optimizadas')).toBeInTheDocument();
     expect(screen.getByText(/DOMINANT TIMELINE/i)).toBeInTheDocument();
-  });
 
-  it('opens and closes verification receipts modal', () => {
-    render(<App />);
-
-    const openGateBtn = screen.getByRole('button', { name: /UNIT GATE: PASS/i });
-    fireEvent.click(openGateBtn);
-
-    expect(screen.getByText(/VERIFICATION GATE \/\/ RECEIPTS/i)).toBeInTheDocument();
-
-    const closeBtn = screen.getByRole('button', { name: /Cerrar Reporte/i });
-    fireEvent.click(closeBtn);
-
-    expect(screen.queryByText(/VERIFICATION GATE \/\/ RECEIPTS/i)).not.toBeInTheDocument();
+    // Verify removed dev/gate elements are not present
+    expect(screen.queryByText(/Implementation Candidate/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/UNIT GATE/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/3 COLEGAS \/\/ 50% DESCANSO/i)).not.toBeInTheDocument();
   });
 
   it('handles invalid time range inputs gracefully with error message', () => {

@@ -4,9 +4,8 @@ import { ConfigPanel } from './components/ConfigPanel';
 import { CoverageSummaryCards } from './components/CoverageSummaryCards';
 import { TimelineView } from './components/TimelineView';
 import { ShiftCards } from './components/ShiftCards';
-import { VerificationModal } from './components/VerificationModal';
 import { buildSchedule } from './scheduler';
-import { DEFAULT_START_TIME, DEFAULT_END_TIME, TEAM_SIZE } from './constants';
+import { DEFAULT_START_TIME, DEFAULT_END_TIME } from './constants';
 import { captureError, captureEvent } from './telemetry';
 import { Info } from 'lucide-react';
 
@@ -14,7 +13,6 @@ export default function App() {
   const [startTime, setStartTime] = useState(DEFAULT_START_TIME);
   const [endTime, setEndTime] = useState(DEFAULT_END_TIME);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [showVerificationModal, setShowVerificationModal] = useState(false);
 
   // Compute schedule reactively
   const schedule = useMemo(() => {
@@ -56,39 +54,15 @@ export default function App() {
         <div className="flex items-center gap-3.5">
           <TurnadasIcon className="w-9 h-9" />
           <div>
-            <h1 className="text-xl sm:text-2xl font-light tracking-tight text-gray-900 flex items-center">
+            <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-gray-900 flex items-center">
               Turnadas Nocturnas
               <span className="text-gray-400 font-mono text-xs sm:text-sm ml-2 font-normal">
                 v0.1
               </span>
             </h1>
-            <p className="text-[11px] uppercase tracking-widest text-gray-500 mt-0.5 font-medium">
-              Implementation Candidate / Método Híbrido
+            <p className="text-[11px] uppercase tracking-widest text-gray-500 mt-0.5 font-semibold">
+              Método Híbrido
             </p>
-          </div>
-        </div>
-
-        <div className="flex items-center flex-wrap gap-3">
-          {/* Verification gate button */}
-          <button
-            type="button"
-            id="btn-verification-gate"
-            onClick={() => setShowVerificationModal(true)}
-            className="flex items-center px-3 py-1.5 rounded-md bg-gray-50 hover:bg-gray-100 border border-gray-200 text-gray-800 transition cursor-pointer"
-          >
-            <div className="h-2 w-2 rounded-full bg-emerald-500 mr-2 shrink-0 animate-pulse" />
-            <span className="text-xs font-mono font-medium">
-              UNIT GATE: PASS (8/8)
-            </span>
-          </button>
-
-          {/* Team configuration chip */}
-          <div
-            id="team-chip"
-            className="hidden sm:flex items-center px-3 py-1.5 rounded-md bg-gray-50 border border-gray-200 text-xs font-mono text-gray-600"
-            aria-label={`Configuración actual: ${TEAM_SIZE} colegas`}
-          >
-            <span>{TEAM_SIZE} COLEGAS // 50% DESCANSO</span>
           </div>
         </div>
       </header>
@@ -149,12 +123,6 @@ export default function App() {
           <span>3 Colegas</span>
         </div>
       </footer>
-
-      {/* Verification Gate Modal */}
-      <VerificationModal
-        isOpen={showVerificationModal}
-        onClose={() => setShowVerificationModal(false)}
-      />
     </div>
   );
 }

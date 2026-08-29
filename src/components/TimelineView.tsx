@@ -67,7 +67,7 @@ export function TimelineView({ schedule }: Props) {
       {/* Subheading */}
       <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
         <div>
-          <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-400">
+          <h3 className="text-xs font-semibold uppercase tracking-widest text-gray-700">
             DOMINANT TIMELINE // DESCANSO
           </h3>
           <p className="text-xs text-gray-500 mt-1">
@@ -76,7 +76,7 @@ export function TimelineView({ schedule }: Props) {
         </div>
 
         {/* Legend */}
-        <div className="flex items-center gap-4 text-[10px] font-mono text-gray-400">
+        <div className="flex items-center gap-4 text-[10px] font-mono text-gray-500 font-medium">
           {COLLEAGUE_THEMES.map((theme) => (
             <span key={theme.id} className="flex items-center gap-1.5">
               <span className={`w-2.5 h-2.5 rounded-xs ${theme.legendIndicatorClass}`} />
@@ -211,12 +211,12 @@ export function TimelineView({ schedule }: Props) {
       <div className="mt-8 pt-6 border-t border-gray-100">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <Users className="w-3.5 h-3.5 text-gray-400" />
-            <h4 className="text-xs font-semibold uppercase tracking-widest text-gray-400">
+            <Users className="w-3.5 h-3.5 text-gray-500" />
+            <h4 className="text-xs font-semibold uppercase tracking-widest text-gray-700">
               COBERTURA DE VIGILIA ACTIVA
             </h4>
           </div>
-          <span className="text-[10px] font-mono text-gray-400">
+          <span className="text-[10px] font-mono text-gray-500 font-medium">
             COLEGAS DESPIERTOS SIMULTÁNEAMENTE
           </span>
         </div>

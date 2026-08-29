@@ -33,7 +33,7 @@ export function ShiftCards({ shifts }: Props) {
           <div>
             <h3
               id="shift-list-title"
-              className="text-xs font-semibold uppercase tracking-widest text-gray-400"
+              className="text-xs font-semibold uppercase tracking-widest text-gray-700"
             >
               HORARIOS INDIVIDUALES
             </h3>
@@ -44,7 +44,7 @@ export function ShiftCards({ shifts }: Props) {
           <Moon className="w-3.5 h-3.5 text-gray-400" />
         </div>
 
-        <div id="shift-cards-container" className="my-0 space-y-3 border-l border-gray-200 pl-3 overflow-hidden">
+        <div id="shift-cards-container" className="flex flex-col gap-3 my-0 border-l border-gray-200 pl-3 overflow-hidden">
           {shifts.map((shift, idx) => {
             const theme = COLLEAGUE_THEMES[idx] || COLLEAGUE_THEMES[0];
             return (
