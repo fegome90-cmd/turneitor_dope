@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { TurnadasIcon } from './components/TurnadasIcon';
 import { ConfigPanel } from './components/ConfigPanel';
 import { CoverageSummaryCards } from './components/CoverageSummaryCards';
@@ -123,6 +124,7 @@ export default function App() {
           <span>3 Colegas</span>
         </div>
       </footer>
+      <Analytics />
     </div>
   );
 }
