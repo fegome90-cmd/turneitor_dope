@@ -69,4 +69,85 @@ describe('ConfigPanel component', () => {
     render(<ConfigPanel {...defaultProps} errorMessage="Ventana inválida" />);
     expect(screen.getByRole('alert')).toHaveTextContent('Ventana inválida');
   });
+
+  it('adjusts start and end times using Arrow keys and confirms with Enter', () => {
+    const onTimeChange = vi.fn();
+    render(<ConfigPanel {...defaultProps} onTimeChange={onTimeChange} />);
+
+    const startInput = screen.getByLabelText(/Inicio de Ventana/i);
+    const endInput = screen.getByLabelText(/Término de Ventana/i);
+
+    // ArrowUp on start (01:00 -> 01:15)
+    fireEvent.keyDown(startInput, { key: 'ArrowUp' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:15', '06:00');
+
+    // ArrowDown on start (01:15 -> 01:00)
+    fireEvent.keyDown(startInput, { key: 'ArrowDown' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Shift + ArrowUp on start (01:00 -> 01:30)
+    fireEvent.keyDown(startInput, { key: 'ArrowUp', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:30', '06:00');
+
+    // Shift + ArrowDown on start (01:30 -> 01:00)
+    fireEvent.keyDown(startInput, { key: 'ArrowDown', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // ArrowRight on start (01:00 -> 01:05)
+    fireEvent.keyDown(startInput, { key: 'ArrowRight' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:05', '06:00');
+
+    // ArrowLeft on start (01:05 -> 01:00)
+    fireEvent.keyDown(startInput, { key: 'ArrowLeft' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Shift + ArrowRight on start (01:00 -> 01:15)
+    fireEvent.keyDown(startInput, { key: 'ArrowRight', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:15', '06:00');
+
+    // Shift + ArrowLeft on start (01:15 -> 01:00)
+    fireEvent.keyDown(startInput, { key: 'ArrowLeft', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // ArrowUp on end (06:00 -> 06:15)
+    fireEvent.keyDown(endInput, { key: 'ArrowUp' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:15');
+
+    // ArrowDown on end (06:15 -> 06:00)
+    fireEvent.keyDown(endInput, { key: 'ArrowDown' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Shift + ArrowUp on end (06:00 -> 06:30)
+    fireEvent.keyDown(endInput, { key: 'ArrowUp', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:30');
+
+    // Shift + ArrowDown on end (06:30 -> 06:00)
+    fireEvent.keyDown(endInput, { key: 'ArrowDown', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Shift + ArrowRight on end (06:00 -> 06:15)
+    fireEvent.keyDown(endInput, { key: 'ArrowRight', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:15');
+
+    // Shift + ArrowLeft on end (06:15 -> 06:00)
+    fireEvent.keyDown(endInput, { key: 'ArrowLeft', shiftKey: true });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+
+    // Non-arrow key
+    fireEvent.keyDown(startInput, { key: 'KeyA' });
+
+    // Enter confirms changes on startInput and endInput
+    fireEvent.keyDown(startInput, { key: 'Enter' });
+    fireEvent.keyDown(endInput, { key: 'Enter' });
+    expect(onTimeChange).toHaveBeenCalledWith('01:00', '06:00');
+  });
+
+  it('handles invalid time input gracefully during arrow key adjustments', () => {
+    const onTimeChange = vi.fn();
+    render(<ConfigPanel {...defaultProps} startTime="invalid" onTimeChange={onTimeChange} />);
+
+    const startInput = screen.getByLabelText(/Inicio de Ventana/i);
+    fireEvent.keyDown(startInput, { key: 'ArrowUp' });
+    expect(onTimeChange).toHaveBeenCalledWith('invalid', '06:00');
+  });
 });

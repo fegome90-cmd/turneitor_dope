@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import App from './App';
 
@@ -39,5 +39,15 @@ describe('App component integration', () => {
     fireEvent.click(submitBtn);
 
     expect(screen.getByRole('alert')).toHaveTextContent(/al menos 4 minutos/i);
+  });
+
+  it('handles non-Error throw exceptions in schedule calculator', async () => {
+    const scheduler = await import('./scheduler');
+    vi.spyOn(scheduler, 'buildSchedule').mockImplementationOnce(() => {
+      throw 'String error exception';
+    });
+
+    render(<App />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Error de cálculo.');
   });
 });

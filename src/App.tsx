@@ -7,6 +7,7 @@ import { ShiftCards } from './components/ShiftCards';
 import { VerificationModal } from './components/VerificationModal';
 import { buildSchedule } from './scheduler';
 import { DEFAULT_START_TIME, DEFAULT_END_TIME, TEAM_SIZE } from './constants';
+import { captureError, captureEvent } from './telemetry';
 import { Info } from 'lucide-react';
 
 export default function App() {
@@ -20,9 +21,21 @@ export default function App() {
     try {
       const result = buildSchedule(startTime, endTime);
       setErrorMessage(null);
+      captureEvent('schedule_calculated', {
+        startTime,
+        endTime,
+        totalWindowMinutes: result.totalMinutes,
+        individualRestMinutes: result.restMinutes,
+      });
       return result;
     } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : 'Error de cálculo.');
+      const msg = err instanceof Error ? err.message : 'Error de cálculo.';
+      setErrorMessage(msg);
+      captureError(err, {
+        context: 'buildSchedule',
+        startTime,
+        endTime,
+      });
       return null;
     }
   }, [startTime, endTime]);
@@ -30,6 +43,7 @@ export default function App() {
   const handleTimeChange = (start: string, end: string) => {
     setStartTime(start);
     setEndTime(end);
+    captureEvent('window_time_changed', { start, end });
   };
 
   return (

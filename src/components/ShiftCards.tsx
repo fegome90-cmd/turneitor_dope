@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Shift, formatDuration } from '../scheduler';
 import { Moon, Copy, Check } from 'lucide-react';
 import { COLLEAGUE_THEMES, COPY_FEEDBACK_DURATION_MS, TEAM_SIZE } from '../constants';
+import { captureEvent } from '../telemetry';
 
 interface Props {
   shifts: Shift[];
@@ -14,6 +15,10 @@ export function ShiftCards({ shifts }: Props) {
     const text = `${shift.label}: ${shift.startLabel} a ${shift.endLabel} (${formatDuration(shift.durationMinutes)} de descanso)`;
     navigator.clipboard.writeText(text);
     setCopiedId(shift.id);
+    captureEvent('shift_copied', {
+      colleagueId: shift.id,
+      colleagueLabel: shift.label,
+    });
     setTimeout(() => setCopiedId(null), COPY_FEEDBACK_DURATION_MS);
   };
 

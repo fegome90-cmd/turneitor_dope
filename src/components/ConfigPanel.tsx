@@ -1,5 +1,5 @@
-import { useState, FormEvent } from 'react';
-import { Clock, RefreshCw } from 'lucide-react';
+import { useState, FormEvent, KeyboardEvent, useEffect } from 'react';
+import { Clock, RefreshCw, CornerDownLeft } from 'lucide-react';
 import { formatClock, parseClock } from '../scheduler';
 import { PRESET_SHIFT_WINDOWS, QUICK_ADJUSTMENTS, TEAM_SIZE } from '../constants';
 
@@ -19,9 +19,61 @@ export function ConfigPanel({
   const [localStart, setLocalStart] = useState(startTime);
   const [localEnd, setLocalEnd] = useState(endTime);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    setLocalStart(startTime);
+  }, [startTime]);
+
+  useEffect(() => {
+    setLocalEnd(endTime);
+  }, [endTime]);
+
+  const handleSubmit = (e?: FormEvent) => {
+    if (e) e.preventDefault();
     onTimeChange(localStart, localEnd);
+  };
+
+  const adjustTimeString = (currentTime: string, deltaMinutes: number): string => {
+    try {
+      const currentMin = parseClock(currentTime);
+      return formatClock(currentMin + deltaMinutes);
+    } catch {
+      return currentTime;
+    }
+  };
+
+  const handleTimeInputKeyDown = (
+    e: KeyboardEvent<HTMLInputElement>,
+    field: 'start' | 'end'
+  ) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      onTimeChange(localStart, localEnd);
+      return;
+    }
+
+    let delta = 0;
+    if (e.key === 'ArrowUp') {
+      delta = e.shiftKey ? 30 : 15;
+    } else if (e.key === 'ArrowDown') {
+      delta = e.shiftKey ? -30 : -15;
+    } else if (e.key === 'ArrowRight') {
+      delta = e.shiftKey ? 15 : 5;
+    } else if (e.key === 'ArrowLeft') {
+      delta = e.shiftKey ? -15 : -5;
+    }
+
+    if (delta !== 0) {
+      e.preventDefault();
+      if (field === 'start') {
+        const updated = adjustTimeString(localStart, delta);
+        setLocalStart(updated);
+        onTimeChange(updated, localEnd);
+      } else {
+        const updated = adjustTimeString(localEnd, delta);
+        setLocalEnd(updated);
+        onTimeChange(localStart, updated);
+      }
+    }
   };
 
   const handleAdjustEnd = (deltaMinutes: number) => {
@@ -71,12 +123,17 @@ export function ConfigPanel({
       <form id="schedule-form" onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Start Time Field */}
         <div>
-          <label
-            htmlFor="start-time"
-            className="block text-[11px] font-mono uppercase tracking-wider text-gray-500 mb-1.5"
-          >
-            Inicio de Ventana
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label
+              htmlFor="start-time"
+              className="block text-[11px] font-mono uppercase tracking-wider text-gray-500"
+            >
+              Inicio de Ventana
+            </label>
+            <span className="text-[10px] font-mono text-gray-400">
+              ↑↓ ±15m
+            </span>
+          </div>
           <div className="relative">
             <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input
@@ -85,6 +142,7 @@ export function ConfigPanel({
               type="time"
               value={localStart}
               onChange={(e) => handleStartChange(e.target.value)}
+              onKeyDown={(e) => handleTimeInputKeyDown(e, 'start')}
               required
               className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-md text-gray-900 font-mono text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition"
             />
@@ -93,12 +151,17 @@ export function ConfigPanel({
 
         {/* End Time Field */}
         <div>
-          <label
-            htmlFor="end-time"
-            className="block text-[11px] font-mono uppercase tracking-wider text-gray-500 mb-1.5"
-          >
-            Término de Ventana
-          </label>
+          <div className="flex items-center justify-between mb-1.5">
+            <label
+              htmlFor="end-time"
+              className="block text-[11px] font-mono uppercase tracking-wider text-gray-500"
+            >
+              Término de Ventana
+            </label>
+            <span className="text-[10px] font-mono text-gray-400">
+              ↑↓ ±15m
+            </span>
+          </div>
           <div className="relative">
             <Clock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
             <input
@@ -107,10 +170,26 @@ export function ConfigPanel({
               type="time"
               value={localEnd}
               onChange={(e) => handleEndChange(e.target.value)}
+              onKeyDown={(e) => handleTimeInputKeyDown(e, 'end')}
               required
               className="w-full pl-9 pr-3 py-2 bg-white border border-gray-200 rounded-md text-gray-900 font-mono text-sm focus:outline-none focus:border-gray-900 focus:ring-1 focus:ring-gray-900 transition"
             />
           </div>
+        </div>
+
+        {/* Keyboard Shortcuts Helper Pill */}
+        <div className="px-2.5 py-1.5 bg-slate-50 border border-slate-100 rounded text-[10px] font-mono text-gray-500 flex items-center justify-between">
+          <span className="flex items-center gap-1">
+            <CornerDownLeft className="w-3 h-3 text-gray-400" />
+            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700">Enter</kbd>
+            <span>confirmar</span>
+          </span>
+          <span className="flex items-center gap-1">
+            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700">↑↓</kbd>
+            <span>±15m</span>
+            <kbd className="px-1 py-0.5 bg-white border border-gray-200 rounded font-semibold text-gray-700 ml-1">←→</kbd>
+            <span>±5m</span>
+          </span>
         </div>
 
         {/* Number of Colleagues (Fixed) */}

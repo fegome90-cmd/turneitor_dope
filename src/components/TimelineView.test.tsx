@@ -59,4 +59,23 @@ describe('TimelineView component', () => {
       expect(screen.getByText(/Minuto/i)).toBeInTheDocument();
     }
   });
+
+  it('renders custom coverage segments with different awake counts', () => {
+    const customSchedule = {
+      ...schedule,
+      coverageSegments: [
+        {
+          start: 60,
+          end: 120,
+          durationMinutes: 60,
+          resting: 0,
+          awake: 3,
+          awakeColegas: [1, 2, 3],
+          restingColegas: [],
+        },
+      ],
+    };
+    render(<TimelineView schedule={customSchedule} />);
+    expect(screen.getByText(/3 vigilia/i)).toBeInTheDocument();
+  });
 });

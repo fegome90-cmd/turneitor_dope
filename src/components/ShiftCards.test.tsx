@@ -43,4 +43,23 @@ describe('ShiftCards component', () => {
       vi.advanceTimersByTime(2000);
     });
   });
+
+  it('handles custom shift list exceeding standard colleague length safely', () => {
+    const extraShifts = [
+      ...schedule.shifts,
+      {
+        id: 4,
+        label: 'Colega 4',
+        start: 100,
+        end: 200,
+        startLabel: '01:40',
+        endLabel: '03:20',
+        durationMinutes: 100,
+        colorTheme: 'primary' as const,
+      },
+    ];
+
+    render(<ShiftCards shifts={extraShifts} />);
+    expect(screen.getByText('Colega 4')).toBeInTheDocument();
+  });
 });
